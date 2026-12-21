@@ -38,13 +38,13 @@ def render_prediction_form(model) -> None:
         (
             index
             for index, value in enumerate(classes)
-            if str(value).strip().lower() == "yes"
+            if value == 1
         ),
         None,
     )
     if churn_class_index is None:
         st.error(
-            "La classe positive « Yes » est introuvable dans le modèle. "
+            "La classe positive 1 est introuvable dans le modèle. "
             "Vérifiez les libellés de la cible utilisés à l’entraînement."
         )
         return
