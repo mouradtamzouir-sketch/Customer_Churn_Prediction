@@ -17,7 +17,7 @@ from dashboard.components import (
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-DEFAULT_DATASET = ROOT_DIR / "dataset" / "Telco-Customer-Churn.csv"
+DEFAULT_DATASET = ROOT_DIR / "dataset" / "data.csv"
 MODEL_PATH = ROOT_DIR / "models" / "best_model.pkl"
 
 st.set_page_config(
