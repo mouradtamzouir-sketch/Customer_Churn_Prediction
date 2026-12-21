@@ -6,4 +6,5 @@ matplotlib
 seaborn
 joblib
 streamlit
+plotly>=5.18
 jupyter
