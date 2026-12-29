@@ -8,11 +8,14 @@ from dashboard.charts import (
     plot_churn_by_contract,
     plot_tenure_distribution,
     plot_monthly_charges,
+    plot_model_feature_importance,
 )
 from dashboard.components import (
     render_header,
     render_metrics,
     render_prediction_form,
+    render_at_risk_clients,
+    render_model_performance,
 )
 
 
@@ -120,8 +123,45 @@ def main():
                 plot_tenure_distribution(data)
             with right:
                 plot_monthly_charges(data)
+            if MODEL_PATH.exists():
+                try:
+                    risk_model = load_model(
+                        str(MODEL_PATH), MODEL_PATH.stat().st_mtime
+                    )
+                except (
+                    ImportError,
+                    OSError,
+                    ValueError,
+                    EOFError,
+                    pickle.UnpicklingError,
+                ) as error:
+                    st.error(f"Le classement des clients est indisponible : {error}")
+                else:
+                    render_at_risk_clients(data, risk_model)
 
     with factors_tab:
+        if MODEL_PATH.exists():
+            try:
+                factors_model = load_model(
+                    str(MODEL_PATH), MODEL_PATH.stat().st_mtime
+                )
+            except (
+                ImportError,
+                OSError,
+                ValueError,
+                EOFError,
+                pickle.UnpicklingError,
+            ) as error:
+                st.error(f"Le classement des facteurs est indisponible : {error}")
+            else:
+                plot_model_feature_importance(factors_model)
+        else:
+            st.info("Le classement sera disponible après l’ajout du modèle entraîné.")
+        render_model_performance(
+            ROOT_DIR / "reports" / "evaluation_metrics.csv",
+            ROOT_DIR / "reports" / "model_comparison.csv",
+        )
+        st.divider()
         if data is None:
             st.info("Chargez un dataset CSV pour explorer les facteurs associés.")
         else:
@@ -155,8 +195,9 @@ def main():
                     .rename("Taux de churn (%)")
                     .reset_index()
                 )
+                rates["Taux de churn (%)"] = rates["Taux de churn (%)"].round(1)
                 st.bar_chart(rates, x=selected_column, y="Taux de churn (%)")
-                st.dataframe(rates, use_container_width=True, hide_index=True)
+                st.dataframe(rates, width="stretch", hide_index=True)
             else:
                 st.warning(
                     "Aucune colonne de service ou de contrat exploitable "
@@ -184,7 +225,7 @@ def main():
             ) as error:
                 st.error(f"Le modèle n’a pas pu être chargé : {error}")
             else:
-                render_prediction_form(model)
+                render_prediction_form(model, data)
 
 
 if __name__ == "__main__":
